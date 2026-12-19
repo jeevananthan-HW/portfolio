@@ -1,0 +1,94 @@
+.utilities{display:flex;align-items:center;margin-left:auto;gap:12px}
+#motion:not([hidden]){display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:white;transition:.25s ease}
+#motion:hover{background:var(--lime);border-color:var(--lime)}
+#motion svg{width:17px;stroke-width:3}
+#motion .play-icon{stroke-width:2;fill:currentColor}
+.still .pause-icon,html:not(.still) .play-icon{display:none}
+@media(max-width:420px){
+  .utilities{gap:8px}.utilities .black{margin-right:5px;padding:0 12px}
+}
+@media(max-width:350px){.utilities .black svg{display:none}}
+.field,.spark,.instrument,.orbits,.overlay{
+  pointer-events:none;position:absolute;inset:0;display:block;width:100%;height:100%
+}
+.spark{position:fixed;z-index:20}
+.field{z-index:-1}
+.orbits{z-index:-1;inset:-20%;width:140%;height:140%;opacity:0;stroke:none}
+.overlay{z-index:1;opacity:0;transition:opacity .32s}
+.tracking>.overlay{opacity:1}
+.enlarged .overlay{z-index:auto}
+.instrument{inset:calc(100% + 32px) auto auto 0;width:min(82%,315px);height:116px}
+@media(max-width:900px){.instrument{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) header:after{
+    content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;
+    transform:scaleX(var(--progress,0));transform-origin:left;
+    background:linear-gradient(90deg,#91bb0c,#c2fa32);pointer-events:none
+  }
+  .intro>*{animation:lift .8s cubic-bezier(.16,.84,.25,1) backwards}
+  .intro h1{animation-delay:.07s}
+  .intro .role{animation-delay:.15s}
+  .intro .bio{animation-delay:.22s}
+  .intro .actions{animation-delay:.29s}
+  h1{background:radial-gradient(ellipse 155px 105px at var(--name-x,-180px) var(--name-y,0),#668704,#273416 55%,var(--ink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .processor{animation:power-on 1.1s cubic-bezier(.15,.8,.22,1) both,levitate 5s ease-in-out 1.1s infinite}
+  .processor .case,.processor .die,.processor .board{animation:assemble 1.1s cubic-bezier(.22,.8,.19,1) backwards}
+  .case{--start:-18%}.board{--start:20%}.die{--start:6%}
+  @keyframes assemble{from{translate:0 var(--start)}}
+  @keyframes power-on{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
+  @keyframes levitate{0%,100%{translate:0 0}50%{translate:0 -2%}}
+  .orbits{opacity:.54;transition:opacity .5s,transform .6s;transform:translate(calc(var(--field-x,0) * -2%),calc(var(--field-y,0) * -2%))}
+  .diagram.tracking .orbits{opacity:1}
+  .spin{animation:revolve 15s linear infinite}
+  .spin.reverse{animation-direction:reverse;animation-duration:10s}
+  @keyframes revolve{to{transform:rotate(360deg)}}
+  .diagram:not(.tracking){--mx:calc(var(--field-x,0) * .45);--my:calc(var(--field-y,0) * .55)}
+  .diagram.awake:not(.tracking):not(:has(.point[aria-expanded=true],.point:focus-visible)){--spread:.4}
+  .diagram.awake .glint{opacity:.72}
+  .diagram.awake .light{animation:blink 1.45s ease-in-out infinite alternate}
+  .point:hover:after,.point[aria-expanded=true]:after{animation:ping 1.45s ease-out infinite}
+  @keyframes ping{0%{scale:.7;opacity:1}100%{scale:1.75;opacity:0}}
+  .point svg,.round svg,.btn svg,.logo img{
+    translate:calc(var(--dx,0) * 4px) calc(var(--dy,0) * 4px);
+    transition:translate .28s ease-out,rotate .38s ease,transform .25s
+  }
+  .logo:hover img{rotate:-6deg}
+  .btn,.round,.layers button{position:relative;overflow:hidden;isolation:isolate}
+  .btn:before,.round:before,.layers button:before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+    background:radial-gradient(circle 54px at var(--spot-x,50%) var(--spot-y,50%),#fff9,transparent);
+    transition:opacity .26s
+  }
+  .black:before{background:radial-gradient(circle 66px at var(--spot-x,50%) var(--spot-y,50%),#8fbc2359,transparent)}
+  .outline:before,.layers button:before{background:radial-gradient(circle 58px at var(--spot-x,50%) var(--spot-y,50%),#c2fa328c,transparent)}
+  :is(.btn,.round,.layers button):hover:before{opacity:1}
+  .btn:active,.round:active,.layers button:active{scale:.96}
+  .visual img{transition:transform .65s cubic-bezier(.16,.78,.29,1),filter .4s}
+  .visual.tracking img{filter:contrast(1.07) saturate(1.13)}
+  .tags span{transition:background .32s,translate .32s}
+  .card:hover .tags span{background:#effbd1;translate:0 -2px}
+  .tags span:nth-child(2){transition-delay:.055s}.tags span:nth-child(3){transition-delay:.11s}
+  .entered{animation:lift .72s cubic-bezier(.18,.8,.22,1) backwards;animation-delay:var(--stagger,0ms)}
+  @keyframes lift{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+  .entered h2:before,h2.entered:before{animation:power-on .6s both}
+  details[open]>:not(summary),.layer-text.changed{animation:lift .32s ease-out}
+  .history article,.skills h3,.email{position:relative}
+  .history article:before,.skills h3:before{
+    content:"";position:absolute;left:-18px;top:0;width:3px;height:100%;
+    background:linear-gradient(transparent,#abdf10,transparent);scale:1 0;transition:scale .38s
+  }
+  .history article:hover:before,.skills h3:hover:before,.skills h3:has(+ p:hover):before{scale:1 1}
+  .email:after{content:"";position:absolute;bottom:-8px;left:0;right:0;height:2px;background:var(--lime);scale:0 1;transform-origin:left;transition:scale .42s}
+  .email:hover:after{scale:1 1}
+  .email{transition:color .3s}
+}
+.still{scroll-behavior:auto}
+.still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
+.still :is(.field,.spark,.instrument,.orbits,.overlay){display:none}
+.still .diagram{--spread:0!important}
+.still :is(.visual,.enlarged) img,.still .btn:hover,.still .card-title svg{transform:none!important}
+.still h1{color:var(--ink);background:none}
+@media(prefers-reduced-motion:reduce){
+  :is(.field,.spark,.instrument,.orbits,.overlay){display:none}
+}
+@media(forced-colors:active){h1{color:CanvasText}.spark,.field,.orbits,.overlay{display:none}}
