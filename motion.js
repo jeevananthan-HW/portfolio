@@ -12,7 +12,7 @@
   const darkLime = '#91c311'
   let frame = 0, lastTime = 0, lastMove = -Infinity, lastTap = -Infinity
   let target = null, pointer = null, lastPoint = null
-  let activeImage = null, panel = null, activeControl = null
+  let activeImage = null, activeControl = null
   let trail = [], flecks = [], waves = []
   let paused = false
   try { paused = localStorage.getItem('portfolio-pause') === 'yes' } catch {}
@@ -30,10 +30,6 @@
   images.forEach((image,i) => {
     if (i < 4) image.dataset.effect = i
     makeCanvas(image,'overlay')
-  })
-  all('.split h2').forEach((heading,i) => {
-    const screen = makeCanvas(heading,'instrument')
-    screen.dataset.type = i
   })
   const contexts = new Map()
   function prepare(el,w,h) {
@@ -218,42 +214,6 @@
     chip.style.setProperty('--field-y',clamp(y/h*2-1,-1,1)*fade)
   }
 
-  function drawInstrument(el,t,fade) {
-    const rect=el.getBoundingClientRect()
-    const w=rect.width,h=rect.height
-    if(!w || !h) return
-    const c=prepare(el,w,h)
-    const strength=.65+pointer.y/innerHeight
-    const phase=t*.003+pointer.x*.009
-    const type=Number(el.dataset.type)
-    const focus=clamp(pointer.x/innerWidth)*w
-    c.fillStyle='#8b9d7e'
-    c.globalAlpha=fade*.36
-    for(let x=0;x<w;x+=12) for(let y=10;y<h;y+=12) c.fillRect(x,y,1.5,1.5)
-    function sample(x,n) {
-      const u=x/w
-      const envelope=Math.sin(u*Math.PI)
-      const angle=18*u-phase+n*.62
-      let v=Math.sin(angle)*.66+Math.cos(2*angle)*.3
-      if(type===1) v=Math.tanh(15*Math.sin(angle))*.8
-      if(type===2) v=Math.sin(angle)*Math.cos(11*u+phase*.4+n*.2)
-      return h/2+v*strength*envelope*28
-    }
-    for(let n=3;n>=0;n--) {
-      c.strokeStyle=n ? '#8cbf08':'#3a4819'
-      c.lineWidth=n?1.25:1.7
-      c.globalAlpha=fade*(n ? .58-n*.12:.85)
-      c.beginPath()
-      for(let x=0;x<=w;x+=1) c.lineTo(x,sample(x,n))
-      c.stroke()
-    }
-    c.globalAlpha=fade
-    c.fillStyle='#a5cc20'
-    c.fillRect(focus,5,1,h-10)
-    dot(c,focus,sample(focus,0),5,lime)
-    arc(c,focus,sample(focus,0),5,'#5d7e15')
-  }
-
   // Each photo has a distinct optical effect inspired by its hardware.
   function drawImage(el,t) {
     const rect=el.getBoundingClientRect(), w=rect.width, h=rect.height
@@ -388,10 +348,6 @@
     } else if(chip.classList.contains('awake')) cleanHero()
     if(target && age<540) setControl(target.closest('.btn,.logo,.point,.round,.layers button'))
     if(activeImage) drawImage(activeImage,t)
-    if(panel) {
-      if(intensity) drawInstrument(panel,t,intensity)
-      else {clear(panel); panel=null}
-    }
     if(!dialog.open && (age<840 || waves.length || trail.length || flecks.length)) drawTrail(t)
     if(activeImage || age<1210 || waves.length || flecks.length) requestTick()
   }
@@ -402,7 +358,7 @@
     cancelAnimationFrame(frame)
     frame=0
     lastMove=-Infinity
-    lastPoint=pointer=target=panel=null
+    lastPoint=pointer=target=null
     activeImage=null
     trail=[];flecks=[];waves=[]
     contexts.forEach((_,el)=>clear(el))
@@ -432,9 +388,6 @@
     }
     const next=target.closest('.visual,.enlarged')
     activeImage=next
-    const nextPanel=target.closest('.block')?.querySelector('.instrument')
-    if(panel && panel!==nextPanel)clear(panel)
-    panel=nextPanel
     requestTick()
   }
   function changeMode(){

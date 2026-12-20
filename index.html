@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="motion.css">
 <script src="app.js" defer></script>
 <script src="motion.js" defer></script>
+<script src="interactions.js" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,7 +26,7 @@
 <a href="#home" class="skip">Skip to content</a>
 <header><div class="wrap bar">
 <a class="logo" href="#home" aria-label="Jeevananthan K home"><img src="assets/jk.svg" width="54" height="36" alt=""></a>
-<nav id="nav" aria-label="Main"><a href="#home" aria-current="location">Home</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#research">Research</a></nav>
+<nav id="nav" aria-label="Main"><a href="#home" aria-current="location">Home</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#skills">Skills</a><a href="#research">Research</a></nav>
 <div class="utilities">
 <button id="motion" hidden aria-label="Pause animations" title="Pause animations">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M7 4l12 8-12 8z"/></svg>
@@ -126,15 +127,70 @@
 <div class="caption">Concept renders of the four prototypes</div>
 </section>
 <section id="experience" class="block ruled"><div class="wrap split">
+<div class="side">
 <h2>Experience</h2>
+<div class="employers" role="group" aria-label="Jump to an internship">
+<a href="#bel" aria-label="Bharat Electronics Limited internship">
+<svg viewBox="0 0 218 96" aria-hidden="true">
+  <defs>
+    <linearGradient id="bel-blue" x2="0" y2="1"><stop stop-color="#25c8f8"/><stop offset=".58" stop-color="#009bde"/><stop offset="1" stop-color="#0077ba"/></linearGradient>
+    <g id="bel-art">
+      <path transform="translate(4 24) scale(.69)" d="M44 0h82l-10 17H90Q93 4 79 4H42ZM23 32h45q9 0 15-7h28l-10 17H72q-2-6-11-6H21ZM3 64h51q12 0 18-13h24L87 68H1Z"/>
+      <text x="96" y="68" font-size="51" font-weight="900" letter-spacing="-3" font-family="Arial,sans-serif" transform="skewX(-9)">BEL</text>
+    </g>
+  </defs>
+  <use href="#bel-art" y="4" fill="#004c85"/><use href="#bel-art" y="2" fill="#0069a0"/><use href="#bel-art" fill="url(#bel-blue)"/>
+</svg></a>
+<a href="#bsnl" aria-label="Bharat Sanchar Nigam Limited internship">
+<svg viewBox="0 0 218 96" aria-hidden="true">
+  <defs>
+    <radialGradient id="globe" cx=".32" cy=".22" r=".77"><stop stop-color="white"/><stop offset=".65" stop-color="#d7e0e4"/><stop offset="1" stop-color="#8496a2"/></radialGradient>
+    <linearGradient id="bsnl-blue" x2="0" y2="1"><stop stop-color="#2986c4"/><stop offset="1" stop-color="#074287"/></linearGradient>
+    <text id="bsnl-name" x="89" y="62" font-size="42" font-weight="900" letter-spacing="-2.5" font-family="Arial,sans-serif">BSNL</text>
+  </defs>
+  <g transform="rotate(-22 43 47)">
+    <circle cx="43" cy="47" r="30" fill="url(#globe)"/>
+    <g stroke="#586a78" stroke-width=".85" fill="none">
+      <circle cx="43" cy="47" r="30"/><ellipse cx="43" cy="47" rx="15" ry="30"/><ellipse cx="43" cy="47" rx="25" ry="30"/>
+      <path d="M43 17v60M13 47h60M16 34q27 6 54 0M16 60q27-6 54 0M23 24q20 6 40 0M23 70q20-6 40 0"/>
+    </g>
+    <path fill="#a51a17" d="M71 37C98 60-7 61 19 31C6 48 53 49 66 42L62 38Z"/>
+    <path fill="#ef412e" d="M70 35C98 56-9 58 19 31C7 46 54 46 65 40L60 35Z"/>
+    <path fill="#073570" d="M14 62C-6 39 95 40 67 66C81 49 37 49 21 57L26 62Z"/>
+    <path fill="#0588d5" d="M14 60C-6 36 95 37 67 66C81 49 37 47 21 55L26 60Z"/>
+  </g>
+  <use href="#bsnl-name" y="3" fill="#072949"/><use href="#bsnl-name" fill="url(#bsnl-blue)"/>
+</svg></a>
+<a href="#keltron" aria-label="Keltron internship">
+<svg viewBox="0 0 218 96" aria-hidden="true">
+  <defs>
+    <linearGradient id="keltron-green" x2="0" y2="1"><stop stop-color="#159267"/><stop offset=".65" stop-color="#006845"/><stop offset="1" stop-color="#005d41"/></linearGradient>
+    <path id="keltron-art" fill-rule="evenodd" d="M9 33h11L9 44Zm0 15 11 11H9Zm3-2 11-13h12v6H24v6h-9l-2 1 2 1h9v6h11v6H23Zm14-5h9v4h-9Zm0 6h9v4h-9ZM41 33h6v9l11-9h9L55 43h5q7 0 7 7v9h-6v-8q0-2-3-2H47v10h-6Zm29 0h22v6H76v4h15v6H76v4h16v6H70Zm24 0h6v20h14v6H94Zm12 0h22v6h-8v20h-6V39h-8Zm24 0h16q8 0 8 8 0 7-7 8l9 10h-8l-11-12v-3h8q3 0 3-3 0-2-3-2h-9v20h-6Zm32 0h13q6 0 6 6v14q0 6-6 6h-13q-6 0-6-6V39q0-6 6-6Zm0 6v14h13V39Zm22-6h5l14 15V33h6v26h-5l-14-15v15h-6Z"/>
+  </defs>
+  <use href="#keltron-art" y="4" fill="#013a2b"/><use href="#keltron-art" y="2" fill="#04503b"/><use href="#keltron-art" fill="url(#keltron-green)"/>
+</svg></a>
+</div></div>
 <div class="history">
-<article><div class="meta">18 May – 30 Jun 2026</div><h3>Bharat Electronics Limited</h3><div class="sub">Internship · Bangalore, Karnataka</div>
+<article id="bel"><div class="meta">18 May – 30 Jun 2026</div><h3>Bharat Electronics Limited</h3><div class="sub">Internship · Bangalore, Karnataka</div>
 <p>I built VHDL logic modules on the Zynq UltraScale+ ZCU102 and wrote state machines to connect a UART transceiver over AXI4-Lite. I also tested signal integrity across FMC, SFP, and SMA interfaces, reading eye diagrams at line rates up to 16.3 Gbps.</p>
 <details><summary>Verification tools and protocols</summary><p>I used Xilinx IBERT for bit error rate tests and ILA and Tera Term for debugging. I studied JESD204C serialization, static timing analysis, and clock domain crossings, with exposure to Synopsys VCS and Verdi.</p></details></article>
-<article><div class="meta">Jun 2025</div><h3>Bharat Sanchar Nigam Limited</h3><div class="sub">Industrial internship · Kozhikode, Kerala</div><p>During two weeks with the Kozhikode team, I studied switching, transmission, and broadband networks. I learned how technicians maintain equipment and connect older telecom systems with newer infrastructure.</p></article>
-<article><div class="meta">2023 – 2027</div><h3>Cochin University of Science and Technology</h3><div class="sub">B.Tech. in Electronics and Communication Engineering</div><p>Minor in Computer Science · Reliance Foundation Undergraduate Scholar</p></article>
+<article id="bsnl"><div class="meta">Jun 2025</div><h3>Bharat Sanchar Nigam Limited</h3><div class="sub">Industrial internship · Kozhikode, Kerala</div><p>During two weeks with the Kozhikode team, I studied switching, transmission, and broadband networks. I learned how technicians maintain equipment and connect older telecom systems with newer infrastructure.</p></article>
+<article id="keltron"><div class="meta">2 – 15 May 2024</div>
+<h3>Kerala State Electronics Development Corporation Limited (Keltron)</h3>
+<div class="sub">Embedded systems internship · Keltron Knowledge Centre, Calicut, Kerala</div>
+<p>I built a traffic light prototype with an Arduino Uno, LEDs and resistors. I programmed the sequence in the Arduino IDE, then used a NodeMCU (ESP8266) and the Cadio app to control an LED remotely over Wi-Fi.</p></article>
 </div></div></section>
-<section id="skills" class="wrap block split"><h2>Skills</h2>
+<section id="education" class="wrap block split">
+<h2>Education</h2>
+<div class="history">
+<article><div class="meta">2023 – 2027</div><h3>Cochin University of Science and Technology (CUSAT)</h3><div class="sub">B.Tech. in Electronics and Communication Engineering</div><p>Minor in Computer Science · Reliance Foundation Undergraduate Scholar</p></article>
+</div></div></section>
+<section id="skills" class="wrap block split"><div class="side">
+<h2>Skills</h2>
+<div class="model" data-model="board">
+<img width="900" height="648" loading="lazy" src="assets/board.webp" alt="Three-dimensional development board with a field-programmable gate array and a microcontroller">
+</div>
+</div>
 <div class="skills">
 <h3>FPGA &amp; digital design</h3><p>VHDL, Verilog, Zynq UltraScale+ MPSoC, Basys 3 Artix-7, Altera Cyclone II, Vivado, Quartus Prime</p>
 <h3>Embedded systems &amp; software</h3><p>C, C++, Python, ESP32, STM32, Raspberry Pi, Arduino, Roboflow, Edge Impulse</p>
@@ -147,7 +203,12 @@
 <li>VLSI Design Flow: RTL to GDS <span>Jul – Oct 2025</span></li>
 <li>Data Science using Python <span>Jul – Oct 2025</span></li></ul>
 </details></div></section>
-<section id="research" class="block ruled"><div class="wrap split"><h2>Research</h2>
+<section id="research" class="block ruled"><div class="wrap split"><div class="side">
+<h2>Research</h2>
+<div class="model" data-model="racer">
+<img width="900" height="648" loading="lazy" src="assets/racer.webp" alt="Three-dimensional concept of a four-wheel-drive autonomous off-road racer">
+</div>
+</div>
 <div class="paper"><div class="meta">IEEE ICTEST 2026 · Kochi, India</div>
 <h3>A Three-Layer Heterogeneous-Hierarchical Architecture for High-Speed Autonomous Off-Road Racing Vehicles</h3>
 <p>Our paper describes how we split time-critical control, path planning, and safety monitoring across three processors. Select a layer to explore its role.</p>
