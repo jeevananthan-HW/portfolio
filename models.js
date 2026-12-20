@@ -454,7 +454,80 @@ function bindSkills(select) {
   })
 }
 
-export function mount(host) {
+// The crest is built in the coordinate system of the university artwork.
+// The seal, open book and nameplate sit at different depths on both faces.
+function makeEmblem(world,image) {
+  const badge=group(world)
+  badge.scale.setScalar(.01)
+  const brass=solid(0xb27b32,44,0xffde97)
+  const edge=solid(0xe4b963,56,0xffeabc)
+  const enamel=solid(0x112439,58,0x788da4)
+  const artwork=new T.CanvasTexture(image)
+  artwork.colorSpace=T.SRGBColorSpace
+  artwork.anisotropy=4
+  const porcelain=new T.MeshPhongMaterial({
+    color:0xf5f1db, map:artwork, bumpMap:artwork, bumpScale:-.023,
+    specular:0x292e33, shininess:48
+  })
+  const seal=new T.Shape()
+  seal.moveTo(-110,-57)
+  seal.bezierCurveTo(-132,-31,-145,-3,-145,32)
+  seal.bezierCurveTo(-145,112,-80,176,0,176)
+  seal.bezierCurveTo(80,176,145,112,145,32)
+  seal.bezierCurveTo(145,-3,132,-31,110,-57)
+  seal.lineTo(0,-75)
+  seal.closePath()
+
+  // Draw the lower silhouettes in image pixels, then recenter for rotation.
+  function outline(points) {
+    return new T.Shape(points.map(([x,y])=>new T.Vector2(x-146,177-y)))
+  }
+  const base=outline([[45,271],[245,271],[284,296],[284,350],[6,350],[6,296]])
+  const book=outline([[19,251],[63,209],[100,216],[110,217],[146,240],[182,218],
+    [227,212],[274,256],[219,272],[148,295],[142,295],[76,270]])
+  function casting(shape,depth,bevel,material) {
+    const g=new T.ExtrudeGeometry(shape,{
+      depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,
+      bevelSegments:3,curveSegments:22
+    })
+    g.translate(0,0,-depth/2)
+    mesh(badge,g,material)
+  }
+  function face(shape,depth) {
+    const g=new T.ShapeGeometry(shape,22)
+    const {position,uv}=g.attributes
+    for(let i=0;i<position.count;i++){
+      uv.setXY(i,(position.getX(i)+146)/293,1-(177-position.getY(i))/355)
+    }
+    mesh(badge,g,porcelain,0,0,depth)
+    mesh(badge,g,porcelain,0,0,-depth).rotation.y=pi
+  }
+  for(const [shape,depth] of [[seal,10],[base,14],[book,18]]) {
+    casting(shape,2*(depth-5),4.7,brass)
+    casting(shape,2*(depth-2),2.6,edge)
+    casting(shape,2*depth,1.2,enamel)
+    face(shape,depth+1.4)
+  }
+  // A narrow raised bead catches the light as the seal turns.
+  for(const side of [-1,1]) {
+    const bead=mesh(badge,new T.TorusGeometry(146.4,1.55,8,112,pi+1.29),edge,0,31,11*side)
+    bead.rotation.z=-.645
+  }
+  const shadow=decal(world,halo('#122330'),0,-1.94,0,3.32,2.2,.37)
+  return {
+    angle:-.29, elevation:.12, center:-.065,
+    update(t) {
+      const lift=Math.sin(t*1.68)
+      badge.position.y=lift*.052
+      shadow.material.opacity=.35-lift*.07
+    }
+  }
+}
+
+export async function mount(host) {
+  const isEmblem=host.dataset.model==='cusat'
+  const image=host.querySelector('img')
+  if(isEmblem) await image.decode()
   const isBoard=host.dataset.model==='board'
   const canvas=document.createElement('canvas')
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true})
@@ -468,10 +541,12 @@ export function mount(host) {
   add(scene,new T.DirectionalLight(0xc3e5ff,1.62),-4,4,-4)
   add(scene,new T.DirectionalLight(0xeaf3ff,.5),-4,2,6)
 
-  const model=isBoard ? makeBoard(world) : makeRacer(world)
-  const layers=[...document.querySelectorAll('.layers button')]
-  let mode=isBoard ? -1 : layers.findIndex(el=>el.getAttribute('aria-pressed')==='true')
-  let pitch=0,turn=0,hover=0,drag=null
+  const model=isEmblem ? makeEmblem(world,image) : isBoard ? makeBoard(world) : makeRacer(world)
+  const minPitch=isEmblem ? -.65 : .16
+  const maxPitch=isEmblem ? .65 : 1.37
+  const layers=host.dataset.model==='racer' ? [...document.querySelectorAll('.layers button')] : []
+  let mode=layers.findIndex(el=>el.getAttribute('aria-pressed')==='true')
+  let pitch=0,turn=0,hover=0,drag=null,spinStart=null
   let angle=model.angle, elevation=model.elevation
   let frame=0,visible=false,previous=0,time=0
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -480,11 +555,16 @@ export function mount(host) {
     const sin=Math.sin(elevation),cos=Math.cos(elevation)
     camera.position.set(0,model.center+12*sin,12*cos)
     camera.lookAt(0,model.center,0)
-    const width=isBoard ? Math.max(7.25,(6.66*sin+cos+.45)/.72) : Math.max(7.4,(5.8*sin+2.45*cos+.42)/.72)
+    const width=isEmblem ? 4.12 : isBoard ? Math.max(7.25,(6.66*sin+cos+.45)/.72) : Math.max(7.4,(5.8*sin+2.45*cos+.42)/.72)
     camera.left=-width/2; camera.right=width/2
-    camera.top=width*.36; camera.bottom=-camera.top
+    camera.top=width*(isEmblem ? .5 : .36); camera.bottom=-camera.top
     camera.updateProjectionMatrix()
     world.rotation.y=angle
+    if(spinStart!==null) {
+      const progress=Math.min(1,(time-spinStart)/1.12)
+      world.rotation.y+=pi*(1-Math.cos(progress*pi))
+      if(progress===1) spinStart=null
+    }
     model.update(time,mode)
     renderer.render(scene,camera)
   }
@@ -492,7 +572,7 @@ export function mount(host) {
     frame=0
     if (!visible || document.hidden || paused()) return
     // Limit continuous idle animation to 30 fps. Keep direct manipulation fluid.
-    if(!drag && Math.abs(model.angle+turn+hover-angle)<.16 && previous && now-previous<31) {
+    if(!drag && spinStart===null && Math.abs(model.angle+turn+hover-angle)<.16 && previous && now-previous<31) {
       frame=requestAnimationFrame(tick)
       return
     }
@@ -502,7 +582,7 @@ export function mount(host) {
     const ease=1-Math.exp(-11*delta)
     const idle=drag ? 0 : Math.sin(time*.78)*.13
     angle+=(model.angle+turn+hover+idle-angle)*ease
-    elevation+=(clamp(model.elevation+pitch,.16,1.37)-elevation)*ease
+    elevation+=(clamp(model.elevation+pitch,minPitch,maxPitch)-elevation)*ease
     paint()
     frame=requestAnimationFrame(tick)
   }
@@ -519,7 +599,8 @@ export function mount(host) {
   canvas.tabIndex=0
   canvas.setAttribute('role','img')
   canvas.title='Drag or use the arrow keys to rotate. Double-click or press Home to reset.'
-  canvas.setAttribute('aria-label',host.querySelector('img').alt+'. '+canvas.title)
+  if(isEmblem) canvas.title+=' Tap or press Enter to spin.'
+  canvas.setAttribute('aria-label',image.alt+'. '+canvas.title)
   host.append(canvas)
   const select=index=>{mode=index;paint()}
   if(isBoard)bindSkills(select)
@@ -544,40 +625,55 @@ export function mount(host) {
   function orient() {
     if(!paused()) return
     angle=model.angle+turn
-    elevation=clamp(model.elevation+pitch,.16,1.37)
+    elevation=clamp(model.elevation+pitch,minPitch,maxPitch)
     paint()
+  }
+  function spin() {
+    if(paused()) {
+      turn+=pi/4
+      orient()
+    } else spinStart=time
   }
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary || e.button!==0)return
     canvas.setPointerCapture(e.pointerId)
-    turn+=hover
+    if (spinStart!==null) {
+      turn=world.rotation.y-model.angle
+      angle=world.rotation.y
+      spinStart=null
+    } else turn+=hover
     hover=0
-    drag={x:e.clientX,y:e.clientY,turn,pitch}
+    drag={x:e.clientX,y:e.clientY,turn,pitch,moved:false}
   })
   canvas.addEventListener('pointermove',e=>{
     if(!e.isPrimary)return
     const rect=canvas.getBoundingClientRect()
     if(drag) {
+      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5) drag.moved=true
       turn=drag.turn+(e.clientX-drag.x)*2*pi/rect.width
-      pitch=clamp(drag.pitch+(e.clientY-drag.y)*1.55/rect.height,.16-model.elevation,1.37-model.elevation)
+      pitch=clamp(drag.pitch+(e.clientY-drag.y)*1.55/rect.height,minPitch-model.elevation,maxPitch-model.elevation)
       orient()
     } else if(e.pointerType==='mouse' && !paused()) {
       hover=((e.clientX-rect.left)/rect.width-.5)*1.55
       pitch=((e.clientY-rect.top)/rect.height-.5)*.52
     }
   })
+  if(isEmblem) canvas.addEventListener('pointerup',e=>{
+    if(e.isPrimary && drag && !drag.moved) spin()
+  })
   canvas.addEventListener('lostpointercapture',()=>{drag=null})
   canvas.addEventListener('pointerleave',()=>{
     if(!drag) {hover=0; pitch=0}
   })
-  function reset(){turn=hover=pitch=0;orient()}
+  function reset(){spinStart=null;turn=hover=pitch=0;orient()}
   canvas.addEventListener('dblclick',reset)
   canvas.addEventListener('keydown',e=>{
     if(e.key==='Home')reset()
+    else if(isEmblem && (e.key==='Enter' || e.key===' '))spin()
     else if(e.key==='ArrowLeft')turn-=pi/8
     else if(e.key==='ArrowRight')turn+=pi/8
-    else if(e.key==='ArrowUp')pitch=Math.min(pitch+.16,1.37-model.elevation)
-    else if(e.key==='ArrowDown')pitch=Math.max(pitch-.16,.16-model.elevation)
+    else if(e.key==='ArrowUp')pitch=Math.min(pitch+.16,maxPitch-model.elevation)
+    else if(e.key==='ArrowDown')pitch=Math.max(pitch-.16,minPitch-model.elevation)
     else return
     e.preventDefault()
     orient()

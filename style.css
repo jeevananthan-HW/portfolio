@@ -253,3 +253,20 @@ dialog form{z-index:1}
 @media(max-width:900px){
   .model{margin-bottom:12px}
 }
+
+#education .history{align-self:center}
+.model[data-model="cusat"]{
+  width:min(94%,clamp(208px,16vw,244px));aspect-ratio:1;
+  margin:12px 0 12px;
+}
+.model[data-model="cusat"] img{
+  object-fit:contain;padding:7%;filter:drop-shadow(0 6px 4px #1527301c)
+}
+@media(max-width:900px){
+  .model[data-model="cusat"]{width:min(100%,205px);margin-inline:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .model[data-model="cusat"]:has(canvas:not([hidden])):after{
+    content:"Drag to rotate · Tap to spin";font-size:.7rem
+  }
+}
